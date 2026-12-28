@@ -32,7 +32,7 @@
     "Author": "darXx2",
     "Name": "SubResend",
     "InternalName": "SubResend",
-    "AssemblyVersion": "0.3.2.0",
+    "AssemblyVersion": "0.3.5.0",
     "Description": "Sends every available submersible back out on its previous voyage from the voyage control panel, repairing broken components first.",
     "ApplicableVersion": "any",
     "RepoUrl": "https://github.com/darXx2/XIVPlugins",
@@ -49,12 +49,12 @@
     "LoadPriority": 0,
     "Punchline": "Collects, repairs and resends your free company submersibles.",
     "AcceptsFeedback": true,
-    "DownloadLinkInstall": "https://github.com/darXx2/XIVPlugins/releases/download/SubResend-v0.3.2.0/SubResend.zip",
-    "DownloadLinkUpdate": "https://github.com/darXx2/XIVPlugins/releases/download/SubResend-v0.3.2.0/SubResend.zip",
-    "DownloadLinkTesting": "https://github.com/darXx2/XIVPlugins/releases/download/SubResend-v0.3.2.0/SubResend.zip",
+    "DownloadLinkInstall": "https://github.com/darXx2/XIVPlugins/releases/download/SubResend-v0.3.5.0/SubResend.zip",
+    "DownloadLinkUpdate": "https://github.com/darXx2/XIVPlugins/releases/download/SubResend-v0.3.5.0/SubResend.zip",
+    "DownloadLinkTesting": "https://github.com/darXx2/XIVPlugins/releases/download/SubResend-v0.3.5.0/SubResend.zip",
     "DownloadCount": 0,
     "IsHide": false,
     "IsTestingExclusive": false,
-    "LastUpdate": 1798432138
+    "LastUpdate": 1798494816
   }
 ]
