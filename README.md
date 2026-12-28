@@ -49,4 +49,5 @@ condition and redeploys it on its last route. **Collect only** just collects the
 - Do not run it at the same time as another plugin that operates the voyage control panel, such as AutoRetainer.
 
 The window callbacks and data sheet rows were looked up in [AutoRetainer](https://github.com/PunishXIV/AutoRetainer), the
-wear formula in [SubmarineTracker](https://github.com/Infiziert90/SubmarineTracker).
+wear formula in [SubmarineTracker](https://github.com/Infiziert90/SubmarineTracker). The fast cutscene skip is based on
+[ECommons](https://github.com/NightmareXIV/ECommons), the library behind TextAdvance.

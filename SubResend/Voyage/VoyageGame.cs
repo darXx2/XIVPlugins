@@ -33,6 +33,7 @@ internal sealed unsafe class VoyageGame : IVoyageGame, IDisposable
     private const int InventorySlotsPerSub = 5;
     private const int CurrentSubPointer = 4;
     private const float PanelReach = 4.5f;
+    private const int EscapeIntervalMs = 700;
 
     private readonly IDalamudPluginInterface pluginInterface;
     private readonly IGameGui gameGui;
@@ -40,15 +41,17 @@ internal sealed unsafe class VoyageGame : IVoyageGame, IDisposable
     private readonly IObjectTable objects;
     private readonly ITargetManager targets;
     private readonly IToastGui toasts;
+    private readonly CutsceneSkipper cutsceneSkipper;
     private readonly GameText text;
     private readonly ExcelSheet<SubmarinePart> partSheet;
     private readonly ExcelSheet<SubmarineExploration> sectorSheet;
 
     private GameError lastError;
+    private long nextEscapeAt;
 
     public VoyageGame(
         IDalamudPluginInterface pluginInterface, IGameGui gameGui, ICondition condition, IObjectTable objects,
-        ITargetManager targets, IToastGui toasts, IDataManager data)
+        ITargetManager targets, IToastGui toasts, IDataManager data, CutsceneSkipper cutsceneSkipper)
     {
         this.pluginInterface = pluginInterface;
         this.gameGui = gameGui;
@@ -56,6 +59,7 @@ internal sealed unsafe class VoyageGame : IVoyageGame, IDisposable
         this.objects = objects;
         this.targets = targets;
         this.toasts = toasts;
+        this.cutsceneSkipper = cutsceneSkipper;
         text = new GameText(data);
         partSheet = data.GetExcelSheet<SubmarinePart>();
         sectorSheet = data.GetExcelSheet<SubmarineExploration>();
@@ -362,6 +366,21 @@ internal sealed unsafe class VoyageGame : IVoyageGame, IDisposable
 
     // ----- Cutscene -----
 
+    public bool HasFastCutsceneSkip => cutsceneSkipper.IsAvailable;
+
+    public void RequestCutsceneSkip()
+    {
+        if (cutsceneSkipper.IsAvailable)
+        {
+            cutsceneSkipper.Request();
+        }
+        else if (Environment.TickCount64 >= nextEscapeAt)
+        {
+            nextEscapeAt = Environment.TickCount64 + EscapeIntervalMs;
+            PressEscape();
+        }
+    }
+
     public bool ConfirmCutsceneSkip() => Menu == PanelMenu.CutsceneSkip && FireOn("SelectString", Int(0));
 
     private bool HasCutscenePrompt(AtkUnitBase* addon)
@@ -376,7 +395,7 @@ internal sealed unsafe class VoyageGame : IVoyageGame, IDisposable
         return false;
     }
 
-    public void PressEscape()
+    private void PressEscape()
     {
         const uint keyDown = 0x0100;
         const uint keyUp = 0x0101;

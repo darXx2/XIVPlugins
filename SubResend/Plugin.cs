@@ -26,6 +26,8 @@ public sealed class Plugin : IDalamudPlugin
     [PluginService] private static ITargetManager Targets { get; set; } = null!;
     [PluginService] private static IToastGui Toasts { get; set; } = null!;
     [PluginService] private static IDataManager Data { get; set; } = null!;
+    [PluginService] private static IGameInteropProvider Interop { get; set; } = null!;
+    [PluginService] private static ISigScanner Scanner { get; set; } = null!;
     [PluginService] private static IKeyState Keys { get; set; } = null!;
     [PluginService] private static IChatGui Chat { get; set; } = null!;
     [PluginService] private static IPluginLog Log { get; set; } = null!;
@@ -33,6 +35,7 @@ public sealed class Plugin : IDalamudPlugin
     private readonly WindowSystem windows = new("SubResend");
     private readonly MainWindow mainWindow;
     private readonly Configuration config;
+    private readonly CutsceneSkipper cutsceneSkipper;
     private readonly VoyageGame game;
     private readonly ResendRunner runner;
 
@@ -42,7 +45,8 @@ public sealed class Plugin : IDalamudPlugin
     public Plugin()
     {
         config = PluginInterface.GetPluginConfig() as Configuration ?? new Configuration();
-        game = new VoyageGame(PluginInterface, GameGui, Condition, Objects, Targets, Toasts, Data);
+        cutsceneSkipper = new CutsceneSkipper(Interop, Scanner, Condition, Log);
+        game = new VoyageGame(PluginInterface, GameGui, Condition, Objects, Targets, Toasts, Data, cutsceneSkipper);
         runner = new ResendRunner(game, config, ct => Framework.DelayTicks(1, ct), () => Environment.TickCount64, x => Log.Information(x));
 
         mainWindow = new MainWindow(game, runner, config, Start, Stop);
@@ -68,6 +72,7 @@ public sealed class Plugin : IDalamudPlugin
         CommandManager.RemoveHandler(CommandName);
         windows.RemoveAllWindows();
         game.Dispose();
+        cutsceneSkipper.Dispose();
     }
 
     private void OnCommand(string command, string arguments)

@@ -123,8 +123,12 @@ public interface IVoyageGame
     bool IsRepairConfirmOpen { get; }
     bool AnswerRepairConfirm(bool yes);
 
+    /// <summary>False when a game update broke the fast skip and the Escape key is used instead.</summary>
+    bool HasFastCutsceneSkip { get; }
+
+    /// <summary>Asks the game for its skip prompt. Meant to be called every tick during the cutscene.</summary>
+    void RequestCutsceneSkip();
     bool ConfirmCutsceneSkip();
-    void PressEscape();
 
     /// <summary>Returns the last relevant error since the previous call and clears it.</summary>
     GameError TakeError();

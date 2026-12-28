@@ -25,7 +25,7 @@ public sealed class ResendRunner(
     IVoyageGame game, Configuration config, Func<CancellationToken, Task> nextTick, Func<long> clockMs, Action<string> log)
 {
     private const int RetryMs = 2_000;
-    private const int CutsceneRetryMs = 700;
+    private const int CutsceneRetryMs = 500;
 
     // The local estimate of the server clock can run slightly ahead of the server.
     private const int ReturnGraceSeconds = 5;
@@ -38,7 +38,7 @@ public sealed class ResendRunner(
     private readonly Dictionary<string, uint> deselected = [];
 
     private CancellationToken cancel;
-    private long nextCutsceneInputAt;
+    private long nextCutsceneConfirmAt;
 
     public bool IsRunning { get; private set; }
     /// <summary>What the run is doing, or how the last one ended. Empty before the first run.</summary>
@@ -337,11 +337,16 @@ public sealed class ResendRunner(
 
     private void SkipCutscene()
     {
-        if (!config.SkipCutscene || clockMs() < nextCutsceneInputAt) return;
-        nextCutsceneInputAt = clockMs() + CutsceneRetryMs;
+        if (!config.SkipCutscene) return;
 
-        if (game.Menu == PanelMenu.CutsceneSkip) game.ConfirmCutsceneSkip();
-        else game.PressEscape();
+        if (game.Menu != PanelMenu.CutsceneSkip)
+        {
+            game.RequestCutsceneSkip();
+        }
+        else if (clockMs() >= nextCutsceneConfirmAt && game.ConfirmCutsceneSkip())
+        {
+            nextCutsceneConfirmAt = clockMs() + CutsceneRetryMs;
+        }
     }
 
     private void ThrowOnGameError()

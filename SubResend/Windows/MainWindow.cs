@@ -32,7 +32,7 @@ internal sealed class MainWindow : Window
         SizeCondition = ImGuiCond.FirstUseEver;
         SizeConstraints = new WindowSizeConstraints { MinimumSize = new(480, 280), MaximumSize = new(float.MaxValue) };
 
-        // The runner presses Escape to skip cutscenes, which must not close this window.
+        // The runner may press Escape to skip cutscenes, which must not close this window.
         RespectCloseHotkey = false;
     }
 
@@ -269,6 +269,11 @@ internal sealed class MainWindow : Window
         {
             config.SkipCutscene = skipCutscene;
             changed = true;
+        }
+
+        if (config.SkipCutscene && !game.HasFastCutsceneSkip)
+        {
+            DrawColoredText(ImGuiColors.DalamudYellow, "The fast skip does not fit this game version. Using the slower Escape key instead.");
         }
 
         var closeWhenDone = config.CloseWhenDone;
