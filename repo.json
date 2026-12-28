@@ -1,0 +1,31 @@
+[
+  {
+    "Author": "darXx2",
+    "Name": "Hybrid Camera Toggle",
+    "InternalName": "HybridCameraToggle",
+    "AssemblyVersion": "1.0.1.0",
+    "Description": "Adds a clickable On/Off entry for Drahsid's Hybrid Camera plugin to the server info bar in the top right corner. Hybrid Camera itself has to be installed separately.",
+    "ApplicableVersion": "any",
+    "RepoUrl": "https://github.com/darXx2/XIVPlugins",
+    "Tags": [
+      "camera",
+      "movement",
+      "toggle",
+      "server info bar"
+    ],
+    "DalamudApiLevel": 15,
+    "LoadRequiredState": 0,
+    "LoadSync": false,
+    "CanUnloadAsync": false,
+    "LoadPriority": 0,
+    "Punchline": "Turns Hybrid Camera on and off from the server info bar.",
+    "AcceptsFeedback": true,
+    "DownloadLinkInstall": "https://github.com/darXx2/XIVPlugins/releases/download/HybridCameraToggle-v1.0.1.0/HybridCameraToggle.zip",
+    "DownloadLinkUpdate": "https://github.com/darXx2/XIVPlugins/releases/download/HybridCameraToggle-v1.0.1.0/HybridCameraToggle.zip",
+    "DownloadLinkTesting": "https://github.com/darXx2/XIVPlugins/releases/download/HybridCameraToggle-v1.0.1.0/HybridCameraToggle.zip",
+    "DownloadCount": 0,
+    "IsHide": false,
+    "IsTestingExclusive": false,
+    "LastUpdate": 1798431158
+  }
+]
