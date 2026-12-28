@@ -43,14 +43,3 @@ condition and redeploys it on its last route. **Collect only** just collects the
 
 The window callbacks and data sheet rows were looked up in [AutoRetainer](https://github.com/PunishXIV/AutoRetainer), the
 wear formula in [SubmarineTracker](https://github.com/Infiziert90/SubmarineTracker).
-
-## Add a plugin
-
-1. Make a new folder with a project file of the same name, such as `MyPlugin/MyPlugin.csproj`. Copying
-   `HybridCameraToggle` and renaming the folder, the project file and the namespace is the quickest way.
-2. Fill in the name, punchline and description in the project file.
-3. Push to `main`.
-
-The workflow in `.github/workflows/release.yml` builds each plugin that changed since its last release, publishes it and
-updates `repo.json`. Plugins that did not change keep their version. Never edit `repo.json` by hand. The repository must be
-public, otherwise Dalamud cannot read the link.
