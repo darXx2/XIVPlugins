@@ -2,13 +2,13 @@
 <Project Sdk="Dalamud.NET.Sdk/15.0.0">
   <PropertyGroup>
     <!-- The release workflow sets the version, author and repository address. -->
-    <Version>1.0.0.0</Version>
+    <Version>1.1.0.0</Version>
     <Author>darXx2</Author>
     <Name>Hybrid Camera Toggle</Name>
-    <Punchline>Turns Hybrid Camera on and off from the server info bar.</Punchline>
-    <Description>Adds a clickable On/Off entry for Drahsid's Hybrid Camera plugin to the server info bar in the top right corner. Hybrid Camera itself has to be installed separately.</Description>
-    <RepoUrl>https://github.com/darXx2/XIVQoLPlugins</RepoUrl>
-    <Tags>camera;movement;toggle;server info bar</Tags>
+    <Punchline>Turns Hybrid Camera on and off with a floating button.</Punchline>
+    <Description>Adds a small button that turns Drahsid's Hybrid Camera plugin on and off. You can drag it anywhere, lock it and change its size. There is also the command /hcam and an optional entry in the server info bar. Hybrid Camera itself has to be installed separately.</Description>
+    <RepoUrl>https://github.com/darXx2/XIVPlugins</RepoUrl>
+    <Tags>camera;movement;toggle;button</Tags>
     <Nullable>enable</Nullable>
   </PropertyGroup>
 </Project>

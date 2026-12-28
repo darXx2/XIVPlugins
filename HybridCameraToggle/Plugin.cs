@@ -1,15 +1,19 @@
 using System;
 using System.Linq;
+using Dalamud.Game.Command;
 using Dalamud.Game.Config;
 using Dalamud.Game.Gui.Dtr;
+using Dalamud.Interface.Windowing;
 using Dalamud.Plugin;
 using Dalamud.Plugin.Services;
+using HybridCameraToggle.Windows;
 
 namespace HybridCameraToggle;
 
-/// <summary>Adds an entry to the server info bar that sends "/phcam on" or "/phcam off" when it is clicked.</summary>
+/// <summary>Sends "/phcam on" or "/phcam off" from a floating button, the server info bar or a command.</summary>
 public sealed class Plugin : IDalamudPlugin
 {
+    private const string CommandName = "/hcam";
     private const string HybridCamera = "HybridCamera";
     private const uint StandardMovement = 0;
     private const int CheckIntervalMs = 250;
@@ -19,8 +23,11 @@ public sealed class Plugin : IDalamudPlugin
     private readonly IFramework framework;
     private readonly IClientState clientState;
     private readonly IGameConfig gameConfig;
+    private readonly IChatGui chat;
     private readonly Configuration config;
-    private readonly IDtrBarEntry button;
+    private readonly IDtrBarEntry infoBarEntry;
+    private readonly WindowSystem windows = new("HybridCameraToggle");
+    private readonly SettingsWindow settings;
 
     private long nextCheck;
     private bool isLoaded;
@@ -32,6 +39,7 @@ public sealed class Plugin : IDalamudPlugin
         IFramework framework,
         IClientState clientState,
         IGameConfig gameConfig,
+        IChatGui chat,
         IDtrBar infoBar)
     {
         this.pluginInterface = pluginInterface;
@@ -39,27 +47,48 @@ public sealed class Plugin : IDalamudPlugin
         this.framework = framework;
         this.clientState = clientState;
         this.gameConfig = gameConfig;
+        this.chat = chat;
         config = pluginInterface.GetPluginConfig() as Configuration ?? new Configuration();
 
-        button = infoBar.Get("Hybrid Camera Toggle");
-        button.Shown = false;
-        button.OnClick = OnClick;
+        infoBarEntry = infoBar.Get("Hybrid Camera Toggle");
+        infoBarEntry.Shown = false;
+        infoBarEntry.OnClick = OnInfoBarClick;
+
+        settings = new SettingsWindow(config, Save);
+        windows.AddWindow(settings);
+        windows.AddWindow(new ButtonWindow(config, () => isLoaded && clientState.IsLoggedIn, Toggle, settings.Toggle));
+
+        commands.AddHandler(CommandName, new CommandInfo(OnCommand)
+        {
+            HelpMessage = "Turns Hybrid Camera on or off. \"/hcam config\" opens the settings.",
+        });
+        pluginInterface.UiBuilder.Draw += windows.Draw;
+        pluginInterface.UiBuilder.OpenMainUi += settings.Toggle;
+        pluginInterface.UiBuilder.OpenConfigUi += settings.Toggle;
         framework.Update += OnUpdate;
     }
 
     public void Dispose()
     {
         framework.Update -= OnUpdate;
-        button.Remove();
+        pluginInterface.UiBuilder.Draw -= windows.Draw;
+        pluginInterface.UiBuilder.OpenMainUi -= settings.Toggle;
+        pluginInterface.UiBuilder.OpenConfigUi -= settings.Toggle;
+        commands.RemoveHandler(CommandName);
+        windows.RemoveAllWindows();
+        infoBarEntry.Remove();
     }
 
-    private void OnClick(DtrInteractionEvent click)
+    private void OnCommand(string command, string arguments)
     {
-        if (click.ClickType != MouseClickType.Left || !isLoaded) return;
+        if (arguments.Trim().Equals("config", StringComparison.OrdinalIgnoreCase)) settings.Toggle();
+        else if (isLoaded) Toggle();
+        else chat.PrintError("Hybrid Camera is not installed or not enabled.", "Hybrid Camera Toggle");
+    }
 
-        config.TurnedOn = !config.TurnedOn;
-        pluginInterface.SavePluginConfig(config);
-        Apply();
+    private void OnInfoBarClick(DtrInteractionEvent click)
+    {
+        if (click.ClickType == MouseClickType.Left && isLoaded) Toggle();
     }
 
     private void OnUpdate(IFramework _)
@@ -69,7 +98,7 @@ public sealed class Plugin : IDalamudPlugin
 
         var wasLoaded = isLoaded;
         isLoaded = pluginInterface.InstalledPlugins.Any(x => x.InternalName == HybridCamera && x.IsLoaded);
-        button.Shown = isLoaded;
+        infoBarEntry.Shown = isLoaded && config.ShowInInfoBar;
 
         // Hybrid Camera does not tell other plugins whether it is on, so it is told once after it has loaded.
         if (isLoaded && !wasLoaded) Apply();
@@ -78,12 +107,21 @@ public sealed class Plugin : IDalamudPlugin
         else if (gameConfig.TryGet(UiControlOption.MoveMode, out uint mode) && mode == StandardMovement) usesStandardMovement = true;
     }
 
-    /// <summary>Sends the current setting to Hybrid Camera and shows it on the button.</summary>
+    private void Toggle()
+    {
+        config.TurnedOn = !config.TurnedOn;
+        Save();
+        Apply();
+    }
+
+    private void Save() => pluginInterface.SavePluginConfig(config);
+
+    /// <summary>Sends the current setting to Hybrid Camera and shows it in the server info bar.</summary>
     private void Apply()
     {
         commands.ProcessCommand(config.TurnedOn ? "/phcam on" : "/phcam off");
-        button.Text = config.TurnedOn ? "HCam: On" : "HCam: Off";
-        button.Tooltip = config.TurnedOn ? "Click to turn Hybrid Camera off" : "Click to turn Hybrid Camera on";
+        infoBarEntry.Text = config.TurnedOn ? "HCam: On" : "HCam: Off";
+        infoBarEntry.Tooltip = config.TurnedOn ? "Click to turn Hybrid Camera off" : "Click to turn Hybrid Camera on";
 
         // Hybrid Camera switches the game to Legacy movement while you move and back when you stop.
         // Turned off in the middle of a run, it would leave the game on Legacy.

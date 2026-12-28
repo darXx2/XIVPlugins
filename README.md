@@ -14,16 +14,23 @@ Small quality of life plugins for FFXIV, made for Dalamud (API 15). One link off
 
 ### Hybrid Camera Toggle
 
-Adds **HCam: On** / **HCam: Off** to the server info bar in the top right corner. A left click turns
-[Hybrid Camera](https://github.com/Drahsid/HybridCamera) by Drahsid on or off, the same as typing `/phcam on` or
-`/phcam off`. Hybrid Camera has to be installed separately, and the button only shows while it is enabled.
+Adds a small floating button that turns [Hybrid Camera](https://github.com/Drahsid/HybridCamera) by Drahsid on or off, the
+same as typing `/phcam on` or `/phcam off`. The camera on it is green when Hybrid Camera is on, and grey and crossed out when
+it is off. Hybrid Camera has to be installed separately, and the button only shows while it is enabled.
+
+| Do this | Effect |
+| --- | --- |
+| Left click the button | Turns Hybrid Camera on or off |
+| Drag the button | Moves it, unless its position is locked |
+| Right click the button | Opens the settings: hide, lock or resize the button, or show a clickable text in the server info bar |
+| `/hcam` | Turns Hybrid Camera on or off, also in a macro |
+| `/hcam config` | Opens the settings |
 
 - The setting is remembered and sent to Hybrid Camera again whenever that loads.
-- Hybrid Camera does not tell other plugins whether it is on. If you use its own **Enabled** checkbox or type the command
-  yourself, the button is wrong until the next click.
+- Hybrid Camera does not tell other plugins whether it is on. If you use its own **Enabled** checkbox or type `/phcam on` or
+  `/phcam off` yourself, the button is wrong until the next click.
 - `/phcam off` does not stop Hybrid Camera's two Smart Strafe options. Untick them in `/phcam` if you do not want them
   while it is off.
-- To move the button, use `/xlsettings` > Server Info Bar.
 
 ### SubResend
 
